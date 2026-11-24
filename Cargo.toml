@@ -1,0 +1,13 @@
+[package]
+name = "portix-ui"
+version = "0.1.0"
+edition = "2024"
+description = "Portix's UI kit: theme, workspace shell and components on top of portix-gpui"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+# Portix's own fork of gpui. Never depend on upstream gpui directly.
+# ponytail: runtime_shaders skips the Xcode Metal Toolchain; drop it for release builds once CI has the toolchain.
+gpui = { package = "portix-gpui", git = "https://github.com/chimeramutate/portix-gpui", rev = "ed4765a05ed4c96a6c5c03380d72e76fad368404", features = ["runtime_shaders"] }
+anyhow = "1"
