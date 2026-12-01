@@ -9,5 +9,5 @@ publish = false
 [dependencies]
 # Portix's own fork of gpui. Never depend on upstream gpui directly.
 # ponytail: runtime_shaders skips the Xcode Metal Toolchain; drop it for release builds once CI has the toolchain.
-gpui = { package = "portix-gpui", git = "https://github.com/chimeramutate/portix-gpui", rev = "ed4765a05ed4c96a6c5c03380d72e76fad368404", features = ["runtime_shaders"] }
+gpui = { package = "portix-gpui", git = "https://github.com/chimeramutate/portix-gpui", rev = "f669ad8938c05240062cf5b002da31cb2d2f0088", features = ["runtime_shaders"] }
 anyhow = "1"
