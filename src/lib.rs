@@ -14,7 +14,7 @@ use gpui::{
     AnyView, App, Application, AssetSource, Div, ElementId, FontWeight, Hsla, SharedString,
     Stateful, Window, div, prelude::*, px, rgb, svg,
 };
-pub use theme::{DARK, LIGHT, Palette, palette};
+pub use theme::{Appearance, DARK, LIGHT, Palette, appearance, palette, palette_for, set_appearance};
 
 /// Width of the icon rail, as in the Flutter app.
 pub const RAIL_WIDTH: f32 = 48.;
