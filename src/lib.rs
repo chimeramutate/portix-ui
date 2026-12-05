@@ -317,6 +317,8 @@ pub fn card(p: &Palette, id: impl Into<ElementId>, selected: bool) -> Stateful<D
         .cursor_pointer()
         .bg(rgb(if selected { p.selected_soft } else { p.surface }))
         .border_color(rgb(if selected { p.accent } else { p.border }))
+        // On a light background a border alone barely lifts a card; dark needs none.
+        .when(p.bg == theme::LIGHT.bg, |d| d.shadow_sm())
 }
 
 /// Empty and error states: say what happened and what to do next.
