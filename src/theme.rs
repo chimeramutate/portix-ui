@@ -1,3 +1,5 @@
+use std::sync::atomic::{AtomicU8, Ordering};
+
 use gpui::{Window, WindowAppearance};
 
 /// Portix colors, the same tokens as `AppPalette` in the Flutter app and
@@ -55,10 +57,61 @@ pub const LIGHT: Palette = Palette {
     danger: 0xB91C1C,
 };
 
-/// The palette for the OS light/dark setting.
+/// How Portix looks: dark (the default), light, or as the OS is set.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Appearance {
+    #[default]
+    Dark,
+    Light,
+    System,
+}
+
+/// The app's choice; one app per process, so one value.
+static CHOSEN: AtomicU8 = AtomicU8::new(0);
+
+/// Sets how every window looks from the next frame; refresh the windows after.
+pub fn set_appearance(a: Appearance) {
+    CHOSEN.store(a as u8, Ordering::Relaxed);
+}
+
+pub fn appearance() -> Appearance {
+    match CHOSEN.load(Ordering::Relaxed) {
+        1 => Appearance::Light,
+        2 => Appearance::System,
+        _ => Appearance::Dark,
+    }
+}
+
+/// The palette for `a`, `os_dark` saying what the OS is set to.
+pub fn palette_for(a: Appearance, os_dark: bool) -> &'static Palette {
+    match a {
+        Appearance::Dark => &DARK,
+        Appearance::Light => &LIGHT,
+        Appearance::System if os_dark => &DARK,
+        Appearance::System => &LIGHT,
+    }
+}
+
+/// The palette for the app's choice (`set_appearance`), dark unless chosen otherwise.
 pub fn palette(window: &Window) -> &'static Palette {
-    match window.appearance() {
-        WindowAppearance::Dark | WindowAppearance::VibrantDark => &DARK,
-        WindowAppearance::Light | WindowAppearance::VibrantLight => &LIGHT,
+    let os_dark = matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
+    palette_for(appearance(), os_dark)
+}
+
+#[cfg(test)]
+mod appearance_tests {
+    use super::*;
+
+    #[test]
+    fn dark_unless_chosen_otherwise() {
+        assert_eq!(Appearance::default(), Appearance::Dark);
+        assert_eq!(palette_for(Appearance::Dark, false).bg, DARK.bg);
+        assert_eq!(palette_for(Appearance::Light, true).bg, LIGHT.bg);
+        assert_eq!(palette_for(Appearance::System, true).bg, DARK.bg);
+        assert_eq!(palette_for(Appearance::System, false).bg, LIGHT.bg);
+        set_appearance(Appearance::System);
+        assert_eq!(appearance(), Appearance::System);
+        set_appearance(Appearance::Dark);
+        assert_eq!(appearance(), Appearance::Dark);
     }
 }

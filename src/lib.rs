@@ -14,7 +14,7 @@ use gpui::{
     AnyView, App, Application, AssetSource, Div, ElementId, FontWeight, Hsla, SharedString,
     Stateful, Window, div, prelude::*, px, rgb, svg,
 };
-pub use theme::{DARK, LIGHT, Palette, palette};
+pub use theme::{Appearance, DARK, LIGHT, Palette, appearance, palette, palette_for, set_appearance};
 
 /// Width of the icon rail, as in the Flutter app.
 pub const RAIL_WIDTH: f32 = 48.;
@@ -317,6 +317,8 @@ pub fn card(p: &Palette, id: impl Into<ElementId>, selected: bool) -> Stateful<D
         .cursor_pointer()
         .bg(rgb(if selected { p.selected_soft } else { p.surface }))
         .border_color(rgb(if selected { p.accent } else { p.border }))
+        // On a light background a border alone barely lifts a card; dark needs none.
+        .when(p.bg == theme::LIGHT.bg, |d| d.shadow_sm())
 }
 
 /// Empty and error states: say what happened and what to do next.
